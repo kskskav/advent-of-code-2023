@@ -1,0 +1,15 @@
+{
+    "version": "0.2.0",
+    "configurations": [
+        {
+            "type": "lldb",
+            "request": "launch",
+            "name": "Debug Rust",
+            "program": "${workspaceFolder}/target/debug/${workspaceFolderBasename}/day-07",
+            "args": [],
+            "cwd": "${workspaceFolder}/day-07",
+            "preLaunchTask": "cargo run --bin part1",
+            "env": {}
+        }
+    ]
+}
