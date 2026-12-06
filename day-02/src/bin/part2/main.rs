@@ -20,35 +20,24 @@ fn find_nearest_waypoint(
     next_char: char,
 ) -> usize {
     let coordinates = map.get(&next_char).unwrap();
-    println!("coordinates {:?}", coordinates);
     let middle_point_index = coordinates.binary_search_by(|&probe| probe.cmp(&current_position));
-    println!("middle_point_index {:?}", middle_point_index);
     if let Ok(middle_point_index) = middle_point_index {
-        if middle_point_index == 0 {
-            return coordinates[middle_point_index + 1];
-        } else if middle_point_index + 1 == coordinates.len() {
-            return coordinates[middle_point_index - 1];
-        } else if current_position - coordinates[middle_point_index - 1]
-            > coordinates[middle_point_index + 1] - current_position
-        {
-            return coordinates[middle_point_index + 1];
-        } else {
-            return coordinates[middle_point_index - 1];
-        }
+        return coordinates[middle_point_index + 1];
     } else {
-        let middle_point_index = middle_point_index.unwrap_err();
-        if middle_point_index == 0 {
-            return coordinates[middle_point_index];
-        } else if middle_point_index == coordinates.len() {
-            return coordinates[middle_point_index - 1];
-        } else if current_position - coordinates[middle_point_index - 1]
-            > coordinates[middle_point_index] - current_position
-        {
-            return coordinates[middle_point_index];
+        return coordinates[middle_point_index.unwrap_err()];
+    }
+}
+
+fn count_directions(input: &str) -> HashMap<char, i32> {
+    let mut result = HashMap::new();
+    for c in input.chars() {
+        if let Some(coordinates_for_this_c) = result.get_mut(&c) {
+            *coordinates_for_this_c += 1;
         } else {
-            return coordinates[middle_point_index - 1];
+            result.insert(c, 1);
         }
     }
+    result
 }
 
 fn solve(file_path: &str) -> i32 {
@@ -56,29 +45,40 @@ fn solve(file_path: &str) -> i32 {
     let directions = input.lines().next().unwrap();
     let mut result = 0;
 
+    let map_str = &"roygbvroygbvroygbvroygbvroygbvroygbvroygbvroygbv".repeat(1000);
     let coordinates_map =
-        create_coordinates_map("roygbvroygbvroygbvroygbvroygbvroygbvroygbvroygbv");
+        create_coordinates_map(map_str);
 
     let mut current_position = 0;
-    for c in directions.chars() {
-        let next_position = find_nearest_waypoint(&coordinates_map, current_position, c);
-        println!("next_position {}", next_position);
-        result += (current_position as i32 - next_position as i32).abs();
+    let mut directions = count_directions(directions);
+        while !directions.is_empty() {
+        let possible_next_chars = directions.keys();
+        let mut max_distance = 0;
+        let mut next_position = 0;
+        let mut next_char = '-';
+        for possible_next_char in possible_next_chars {
+            let possible_next_position = find_nearest_waypoint(&coordinates_map, current_position, *possible_next_char);
+            let possible_distace = (current_position as i32 - possible_next_position as i32).abs();
+            if max_distance < possible_distace {
+                max_distance = possible_distace;
+                next_position = possible_next_position;
+                next_char = *possible_next_char;
+            }
+        }
+
+        let next_char_count = *directions.get(&next_char).unwrap();
+        *directions.get_mut(&next_char).unwrap() = next_char_count - 1;
+        if *directions.get(&next_char).unwrap() == 0 {
+            directions.remove(&next_char);
+        }
+        result += max_distance;
         current_position = next_position;
-        println!("current_position = {}", current_position);
     }
 
     return result;
 }
 
 fn main() {
-    let result = solve("./src/bin/part1/input.txt");
+    let result = solve("./src/bin/part2/input.txt");
     println!("{}", result);
-}
-
-#[cfg(test)]
-#[test]
-fn example_works() {
-    // change second parameter accordingly
-    assert_eq!(solve("./src/bin/part1/example.txt"), 0);
 }
