@@ -15,10 +15,3 @@ fn main() {
     let  result = solve("./src/bin/part1/input.txt");
     println!("{}", result);
 }
-
-#[cfg(test)]
-#[test]
-fn example_works() {
-    // change second parameter accordingly 
-    assert_eq!(solve("./src/bin/part1/example.txt"), 0);
-}
